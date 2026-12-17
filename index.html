@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Outfit Match</title>
+<meta name="theme-color" id="tc" content="#08090c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090c;--ink:#eef4ff;--soft:#181c26;--card:#11141b;--acc:#4cb3ff;--deep:#1f6fe5;--on-acc:#04101d;--yes:#17a865;--no:#e0373a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.screen{position:fixed;inset:0;height:100dvh;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 16px)}
+.screen.on{display:flex}
+.brand{font-family:"DM Serif Display",Georgia,serif;font-size:22px;color:var(--acc)}
+.cta{width:100%;min-height:56px;border-radius:999px;background:linear-gradient(135deg,var(--acc),var(--deep));color:#fff;box-shadow:0 8px 24px rgba(31,111,229,.35);font-weight:700;font-size:17px}
+.cta:disabled{opacity:.55}
+.note{font-size:13px;opacity:.7;text-align:center;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#intro{gap:12px}
+.fan{flex:1;min-height:120px;position:relative}
+.fan img{position:absolute;top:50%;left:50%;height:min(88%,380px);aspect-ratio:9/16;width:auto;object-fit:cover;border-radius:18px;box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 0 1px rgba(76,179,255,.18);transform:translate(-50%,-50%)}
+.fan img:nth-child(1){transform:translate(-50%,-50%) rotate(-9deg) translateX(-20%)}
+.fan img:nth-child(3){transform:translate(-50%,-50%) rotate(9deg) translateX(20%)}
+.fan img:nth-child(2){z-index:1}
+#intro h1{font-size:clamp(34px,10vw,48px)}
+#intro p.lead{margin:0;font-size:17px;max-width:34em}
+</style>
+<section id="intro" class="screen on">
+  <div class="brand">Outfit Match</div>
+  <div class="fan" id="fan"></div>
+  <h1>Buon compleanno pasticcino!</h1>
+  <p class="lead">Ho scrollato 20 ore su tiktok vedendo solo fighe per sceglierti sti fit, potresti diventare anche tu una di loro 🤭<br>trascina a destra se ti piace, a sinistra se non ti piace...</p>
+  <button id="start" class="cta">Inizia</button>
+</section>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top .brand{flex:1;text-align:center}
+#undo{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);border:1px solid rgba(76,179,255,.3)}
+#undo:disabled{opacity:.35}
+#undo svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#count{min-width:44px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:4px;border-radius:4px;background:var(--soft);margin-top:10px;overflow:hidden}
+#fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--deep),var(--acc));transition:width .3s}
+#deck{position:relative;flex:1;margin:14px 6px 12px;container-type:size}
+.card{position:absolute;inset:0;margin:auto;width:min(100cqw,100cqh*9/16);height:min(100cqh,100cqw*16/9);border-radius:22px;overflow:hidden;background:var(--card);box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 1px rgba(76,179,255,.15);touch-action:none;will-change:transform}
+.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.card .info{position:absolute;left:0;right:0;bottom:0;padding:70px 18px 18px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;pointer-events:none}
+.card h2{font-size:30px}
+.card p{margin:6px 0 0;font-size:15px;line-height:1.4;opacity:.93}
+.card.under{transform:scale(.94) translateY(16px);transition:transform .3s ease}
+.acts{display:flex;justify-content:center;gap:34px}
+.act{width:64px;height:64px;border-radius:50%;background:var(--card);display:grid;place-items:center;border:1.5px solid #243650;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.act svg{width:30px;height:30px}
+.act.no svg{fill:none;stroke:var(--no);stroke-width:3.2;stroke-linecap:round}
+.act.yes svg{fill:var(--yes);stroke:var(--yes);stroke-width:1.2;stroke-linejoin:round}
+.act:active{transform:scale(.92)}
+</style>
+<section id="swipe" class="screen">
+  <header class="top">
+    <button id="undo" aria-label="Annulla l'ultimo swipe" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <div class="brand">Outfit Match</div>
+    <div id="count">1/30</div>
+  </header>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="deck"></div>
+  <div class="acts">
+    <button id="bno" class="act no" aria-label="Non mi piace"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
+    <button id="byes" class="act yes" aria-label="Mi piace"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+  </div>
+</section>
+
+<style>
+#end{gap:6px}
+#end h1{font-size:clamp(34px,10vw,46px);margin-top:6px}
+#esub{margin:0;font-size:16px}
+#grid{flex:1;min-height:0;display:grid;gap:6px;margin:12px 0;align-content:center;justify-content:center}
+#grid .cell{display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}
+#grid img{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;display:block;cursor:zoom-in}
+#grid .empty{align-self:center;text-align:center;opacity:.75}
+#again{min-height:44px;font-size:14px;text-decoration:underline;color:var(--acc);opacity:.9;align-self:center}
+</style>
+<section id="end" class="screen">
+  <div class="brand">Outfit Match</div>
+  <h1 id="etitle">I tuoi match</h1>
+  <p id="esub"></p>
+  <div id="grid"></div>
+  <button id="share" class="cta" disabled>Condividi i tuoi match</button>
+  <p id="status" class="note" aria-live="polite"></p>
+  <button id="again">Ricomincia da capo</button>
+</section>
+
+<style>
+.tint{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5}
+#tintY{background:var(--yes)}
+#tintN{background:var(--no)}
+#sym{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:6}
+#sym svg{grid-area:1/1;width:128px;height:128px;opacity:0;transform:scale(.6);filter:drop-shadow(0 4px 16px rgba(0,0,0,.25))}
+#heart{fill:#fff;stroke:#fff;stroke-width:1.2;stroke-linejoin:round}
+#xic{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round}
+</style>
+<div id="tintY" class="tint"></div>
+<div id="tintN" class="tint"></div>
+<div id="sym" aria-hidden="true">
+  <svg id="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+  <svg id="xic" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg>
+</div>
+
+<style>
+#lb{position:fixed;inset:0;z-index:10;display:none}
+#lb.on{display:block}
+#lbBg{position:absolute;inset:0;background:rgb(0,0,0);opacity:0}
+#lbFrame{position:fixed;overflow:hidden;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+#lbFrame img{width:100%;height:100%;object-fit:cover;display:block}
+#lbX{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:rgba(4,16,29,.7);border:1px solid rgba(76,179,255,.5);display:grid;place-items:center;visibility:hidden}
+#lbX svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+#lbCap{position:fixed;color:#fff;opacity:0}
+#lbCap h2{font-size:28px}
+#lbCap p{margin:6px 0 0;font-size:15px;line-height:1.45;opacity:.9}
+</style>
+<style>
+#sv{position:fixed;inset:0;z-index:12;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.92);padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 16px)}
+#sv.on{display:flex}
+#svImg{max-width:100%;max-height:74dvh;border-radius:14px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;box-shadow:0 0 0 1px rgba(76,179,255,.25)}
+#sv p{margin:0;color:#eef4ff;text-align:center;font-size:15px}
+#svX{min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(76,179,255,.5);color:#eef4ff}
+</style>
+<div id="sv" role="dialog" aria-modal="true" aria-label="Immagine dei tuoi match">
+  <img id="svImg" alt="I tuoi match">
+  <p>Tieni premuto sull'immagine per salvarla o condividerla</p>
+  <button id="svX">Chiudi</button>
+</div>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Outfit ingrandito">
+  <div id="lbBg"></div>
+  <div id="lbFrame"><img id="lbImg" alt=""><button id="lbX" aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <div id="lbCap"><h2 id="lbT"></h2><p id="lbD"></p></div>
+</div>
+
+<script>
+{
+/* ====== CONFIGURAZIONE: modifica qui ====== */
+const CONFIG = {
+  friendName: 'Rebecca',        // nome della festeggiata
+  maxTint: 0.45,              // intensità massima della velatura (0-1)
+  dead: 12,                   // px di "zona morta" prima che compaia il colore
+  storageKey: 'outfit-match-v1'
+};
+
+/* ====== FOTO: numero dell'outfit -> file nella cartella fits/ (9:16, 1080x1920) ====== */
+const FOTO = {
+  1: 'fits/outfit-07.jpg',
+  2: 'fits/outfit-17.jpg',
+  3: 'fits/outfit-13.jpg',
+  4: 'fits/outfit-29.jpg',
+  5: 'fits/outfit-03.jpg',
+  6: 'fits/outfit-19.jpg',
+  7: 'fits/outfit-23.jpg',
+  8: 'fits/outfit-11.jpg',
+  9: 'fits/outfit-05.jpg',
+  10: 'fits/outfit-02.jpg',
+  11: 'fits/outfit-30.jpg',
+  12: 'fits/outfit-16.jpg',
+  13: 'fits/outfit-25.jpg',
+  14: 'fits/outfit-27.jpg',
+  15: 'fits/outfit-21.jpg',
+  16: 'fits/outfit-28.jpg',
+  17: 'fits/outfit-14.jpg',
+  18: 'fits/outfit-20.jpg',
+  19: 'fits/outfit-08.jpg',
+  20: 'fits/outfit-12.jpg',
+  21: 'fits/outfit-15.jpg',
+  22: 'fits/outfit-06.jpg',
+  23: 'fits/outfit-09.jpg',
+  24: 'fits/outfit-10.jpg',
+  25: 'fits/outfit-18.jpg',
+  26: 'fits/outfit-26.jpg',
+  27: 'fits/outfit-24.jpg',
+  28: 'fits/outfit-22.jpg',
+  29: 'fits/outfit-01.jpg',
+  30: 'fits/outfit-04.jpg'
+};
+
+/* ====== OUTFIT: titolo e descrizione, nello stesso ordine delle foto ====== */
+const OUTFITS = [
+  ['Attesa del bus','Stai aspettando il fucking bus come un archive demon tutta acchitata'],
+  ['Pizzo birichino','Vai al centro commerciale e chiedi il pizzo ai barboni.'],
+  ['Glamour woman','Cammini per strada, tutti ti chiedono gli autografi, il marciapiede si bagna.'],
+  ['Cargo e tortellini','Larpi la patente appoggiata ad una macchina in carta stagnola'],
+  ['Edgar di Brawl Stars','Per essere un tumore anche irl.'],
+  ['Cipollotto','Catena rubata da una bicicletta in stazione.'],
+  ['Thief','in procinto di rubare il quadro elettrico della palazzina.'],
+  ['True ariana','Quando ti decidi a diventare modella e mi regali i vestiti di Ann Demeulemeester.'],
+  ['Violenza domestica','A casa dopo aver picchiato Rocsandro.'],
+  ['Militrice? Mitragliatrice?','Prima di entrare in polizia.'],
+  ['Stringa','Il piumino ce l\' ho uguale se vuoi te lo passo, se ti serve un laccio lo strappi dalla maglia.'],
+  ['Seria asf','she\'s bad tho...'],
+  ['Lavoro','Per rimorchiare i 60enni fascisti al bar.'],
+  ['Negra','All black perché si.'],
+  ['True goth','Dal balcone per vedere il museo della Lavazza.'],
+  ['Lupo','wof wof wof.'],
+  ['Starbuck','vaffanculo.'],
+  ['Vintage','Da mettere con gli occhiali da segretaria.'],
+  ['Uomo? Donna? Cinese?','Dopo aver fatto soldi con le sfilate che vieni a darmi la mia meritata Porsche.'],
+  ['La bambina dal pigiama a righe','Fatti pure i suoi capelli'],
+  ['3B artistico','Direttamente dal Cellini.'],
+  ['Matrix','Leather demon.'],
+  ['Cavallo','2 foto perché sta roteando.'],
+  ['Rosario Muniz','Rosario al collo = holy swag.'],
+  ['Parka','Non so cosa sia un parka sinc.'],
+  ['Gatta con gli stivali','miao miao.'],
+  ['uwu Baka gamer','*gaymer.'],
+  ['SOnO uNA TvOIA','\"c\'ho la figa nel buco del culo\".'],
+  ['La gru','gru gru?.'],
+  ['😧','Ho finito le ide, anche se è nera il body spacca ngl']
+].map(([title, bio], i) => ({ id: i + 1, title, bio, img: FOTO[i + 1] }));
+
+const N = OUTFITS.length;
+const $ = s => document.querySelector(s);
+
+
+/* ---- stato salvato ---- */
+let votes = [];
+try { votes = JSON.parse(localStorage.getItem(CONFIG.storageKey)) || []; } catch (e) { votes = []; }
+const save = () => { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(votes)); } catch (e) {} };
+
+/* ---- elementi ---- */
+const deck = $('#deck'), tY = $('#tintY'), tN = $('#tintN'), heart = $('#heart'), xic = $('#xic'), tc = $('#tc');
+document.querySelectorAll('.fname').forEach(n => n.textContent = CONFIG.friendName);
+$('#fan').innerHTML = [4, 11, 0].map(i => `<img alt="" src="${OUTFITS[i].img}">`).join('');
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+
+/* ---- colori per la barra di Safari ---- */
+let cols = null;
+const rgb = s => (s.match(/\d+(\.\d+)?/g) || [0,0,0]).slice(0,3).map(Number);
+function readCols(){ cols = { base: rgb(getComputedStyle(document.body).backgroundColor), yes: rgb(getComputedStyle(tY).backgroundColor), no: rgb(getComputedStyle(tN).backgroundColor) }; }
+const mix = (a, b, t) => `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',')})`;
+
+/* ---- velatura + icona ---- */
+function setTrans(on, ms = 280){
+  const t = on ? `opacity ${ms}ms ease, transform ${ms}ms ease` : 'none';
+  [tY, tN, heart, xic].forEach(el => el.style.transition = t);
+}
+function paint(t, side){
+  const a = t * CONFIG.maxTint;
+  tY.style.opacity = side > 0 ? a : 0;
+  tN.style.opacity = side < 0 ? a : 0;
+  heart.style.opacity = side > 0 ? t : 0;
+  xic.style.opacity = side < 0 ? t : 0;
+  const s = `scale(${0.6 + 0.4 * t})`;
+  heart.style.transform = xic.style.transform = s;
+  if (!cols) readCols();
+  tc.content = side ? mix(cols.base, side > 0 ? cols.yes : cols.no, a) : mix(cols.base, cols.base, 0);
+}
+const th = () => Math.min(130, deck.clientWidth * 0.3);
+function prog(dx){
+  const t = Math.min(1, Math.max(0, Math.abs(dx) - CONFIG.dead) / (th() - CONFIG.dead));
+  return t ** 1.5;
+}
+
+/* ---- mazzo ---- */
+function makeCard(o, under){
+  const c = document.createElement('div');
+  c.className = 'card' + (under ? ' under' : '');
+  const img = document.createElement('img');
+  img.src = o.img; img.alt = o.title; img.draggable = false;
+  const info = document.createElement('div'); info.className = 'info';
+  const h = document.createElement('h2'); h.textContent = o.title;
+  const p = document.createElement('p'); p.textContent = o.bio;
+  info.append(h, p); c.append(img, info);
+  return c;
+}
+function preload(from){
+  for (let k = from; k < Math.min(N, from + 3); k++) { const im = new Image(); im.src = OUTFITS[k].img; }
+}
+function render(){
+  const i = votes.length;
+  deck.innerHTML = '';
+  $('#undo').disabled = i === 0;
+  if (i >= N) { finish(); return; }
+  if (i + 1 < N) deck.append(makeCard(OUTFITS[i + 1], true));
+  const c = makeCard(OUTFITS[i], false);
+  c.addEventListener('pointerdown', down);
+  c.addEventListener('pointermove', move);
+  c.addEventListener('pointerup', up);
+  c.addEventListener('pointercancel', up);
+  deck.append(c);
+  $('#count').textContent = `${i + 1}/${N}`;
+  $('#fill').style.width = `${(i / N) * 100}%`;
+  preload(i + 1);
+}
+const topCard = () => deck.querySelector('.card:not(.under)');
+
+/* ---- trascinamento ---- */
+let drag = null, busy = false;
+function down(e){
+  if (busy) return;
+  const c = e.currentTarget;
+  try { c.setPointerCapture(e.pointerId); } catch (err) {}
+  readCols();
+  drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, c };
+  c.style.transition = 'none';
+  setTrans(false);
+}
+function move(e){
+  if (!drag) return;
+  drag.dx = e.clientX - drag.x;
+  drag.dy = e.clientY - drag.y;
+  drag.c.style.transform = `translate(${drag.dx}px,${drag.dy * 0.35}px) rotate(${drag.dx * 0.06}deg)`;
+  paint(prog(drag.dx), Math.sign(drag.dx));
+}
+function up(){
+  if (!drag) return;
+  const { dx, dy, c } = drag;
+  drag = null;
+  if (Math.abs(dx) > th()) { commit(Math.sign(dx), true, dy); return; }
+  c.style.transition = 'transform .28s ease';
+  c.style.transform = '';
+  setTrans(true);
+  paint(0, 0);
+}
+
+function commit(dir, dragged, dy = 0){
+  const c = topCard();
+  if (busy || !c) return;
+  busy = true;
+  if (!dragged) { readCols(); setTrans(true, 160); }
+  paint(1, dir);
+  const W = window.innerWidth;
+  c.style.transition = 'transform .34s cubic-bezier(.3,.6,.4,1)';
+  c.style.transform = `translate(${dir * W * 1.3}px,${dy * 0.35 + 40}px) rotate(${dir * 28}deg)`;
+  const under = deck.querySelector('.card.under');
+  if (under) under.classList.remove('under');
+  votes.push({ id: OUTFITS[votes.length].id, v: dir });
+  save();
+  setTimeout(() => { setTrans(true, 260); paint(0, 0); }, dragged ? 200 : 360);
+  setTimeout(() => { busy = false; render(); }, 380);
+}
+
+function undo(){
+  if (busy || !votes.length) return;
+  const last = votes.pop();
+  save();
+  render();
+  const c = topCard();
+  if (!c) return;
+  c.style.transition = 'none';
+  c.style.transform = `translate(${last.v * window.innerWidth * 1.2}px,40px) rotate(${last.v * 28}deg)`;
+  void c.offsetWidth;
+  c.style.transition = 'transform .34s cubic-bezier(.3,.6,.4,1)';
+  c.style.transform = '';
+}
+
+/* ---- schermata finale ---- */
+function finish(){
+  show('end');
+  $('#fill').style.width = '100%';
+  const liked = votes.filter(v => v.v > 0).map(v => OUTFITS.find(o => o.id === v.id)).filter(Boolean);
+  const n = liked.length, grid = $('#grid');
+  $('#etitle').textContent = n === 0 ? 'Nessun match…' : n === 1 ? 'Hai 1 match' : `Hai ${n} match`;
+  $('#esub').textContent = `su ${N} outfit. Buon compleanno rebe!!`;
+  grid.innerHTML = '';
+  resetShare(n > 0);
+  if (!n) {
+    grid.style.gridTemplateColumns = '1fr'; grid.style.gridTemplateRows = '1fr';
+    const d = document.createElement('div'); d.className = 'empty';
+    d.textContent = 'Non fare la cogliona dai, torna indietro e dagli una seconda possibilità.';
+    grid.append(d);
+    return;
+  }
+  const imgs = liked.map(o => {
+    const cell = document.createElement('div'); cell.className = 'cell';
+    const im = document.createElement('img');
+    im.src = o.img; im.alt = o.title; im.tabIndex = 0;
+    im.addEventListener('click', () => openLb(o, im));
+    im.addEventListener('keydown', e => { if (e.key === 'Enter') openLb(o, im); });
+    cell.append(im); grid.append(cell);
+    return im;
+  });
+  layoutGrid(imgs);
+  /* appena le foto sono caricate, ricalcola con le loro proporzioni reali */
+  Promise.all(imgs.map(im => im.decode ? im.decode().catch(() => {}) : Promise.resolve())).then(() => {
+    layoutGrid(imgs);
+    buildShare(liked, imgs);
+  });
+}
+
+/* sceglie il numero di colonne che rende le miniature più grandi possibile,
+   con celle che hanno le proporzioni delle foto (niente ritagli) */
+function layoutGrid(imgs){
+  const grid = $('#grid'), n = imgs.length, gap = 6;
+  if (!n || !$('#end').classList.contains('on')) return;
+  const ratios = imgs.map(im => im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 3 / 4).sort((a, b) => a - b);
+  const ar = ratios[Math.floor(ratios.length / 2)];
+  const W = grid.clientWidth, H = grid.clientHeight;
+  let best = { w: 0, c: 1 };
+  for (let c = 1; c <= Math.min(n, 8); c++) {
+    const r = Math.ceil(n / c);
+    const w = Math.min((W - (c - 1) * gap) / c, ((H - (r - 1) * gap) / r) * ar);
+    if (w > best.w) best = { w, c };
+  }
+  const c = best.c, r = Math.ceil(n / c), w = Math.floor(best.w), h = Math.floor(best.w / ar);
+  grid.style.gridTemplateColumns = `repeat(${c},${w}px)`;
+  grid.style.gridTemplateRows = `repeat(${r},${h}px)`;
+}
+
+/* ---- ingrandimento foto (schermata finale) ---- */
+const lb = $('#lb'), lbBg = $('#lbBg'), lbF = $('#lbFrame'), lbImg = $('#lbImg'), lbX = $('#lbX'), lbCap = $('#lbCap');
+const LB_MS = 380, EASE = 'cubic-bezier(.22,.7,.2,1)', BACKDROP = 0.82;
+let lbThumb = null, lbBusy = false;
+function place(r, rad){
+  lbF.style.left = r.left + 'px'; lbF.style.top = r.top + 'px';
+  lbF.style.width = r.width + 'px'; lbF.style.height = r.height + 'px';
+  lbF.style.borderRadius = rad + 'px';
+}
+function frameTrans(on){
+  lbF.style.transition = on ? ['left','top','width','height','border-radius'].map(p => `${p} ${LB_MS}ms ${EASE}`).join(',') : 'none';
+  lbBg.style.transition = on ? `opacity ${LB_MS}ms ${EASE}` : 'none';
+}
+function openLb(o, thumb){
+  if (lbBusy || lb.classList.contains('on')) return;
+  lbBusy = true; lbThumb = thumb;
+  lbImg.src = o.img; lbImg.alt = o.title;
+  $('#lbT').textContent = o.title; $('#lbD').textContent = o.bio;
+  lbX.style.visibility = 'hidden';
+  const tr = thumb.getBoundingClientRect();
+  frameTrans(false); lbCap.style.transition = 'none';
+  lb.classList.add('on');
+
+  /* posizione finale: immagine + didascalia centrate insieme */
+  const W = window.innerWidth, H = window.innerHeight, pad = 24, gap = 14;
+  const ar = thumb.naturalWidth && thumb.naturalHeight ? thumb.naturalWidth / thumb.naturalHeight : 3 / 4;
+  let w = Math.min(W - 2 * pad, 520);
+  lbCap.style.width = w + 'px';
+  let capH = lbCap.offsetHeight;
+  let h = w / ar;
+  const maxH = H - 2 * pad - 40 - gap - capH;
+  if (h > maxH) { h = maxH; w = h * ar; lbCap.style.width = w + 'px'; capH = lbCap.offsetHeight; }
+  const top = Math.max(pad, (H - (h + gap + capH)) / 2), left = (W - w) / 2;
+
+  lbCap.style.left = left + 'px'; lbCap.style.top = (top + h + gap) + 'px';
+  lbCap.style.opacity = 0; lbCap.style.transform = 'translateY(14px)';
+  place(tr, 10); lbBg.style.opacity = 0;
+  thumb.style.visibility = 'hidden';
+  void lbF.offsetWidth;
+
+  frameTrans(true);
+  lbCap.style.transition = `opacity ${LB_MS * 0.8}ms ease ${LB_MS * 0.2}ms, transform ${LB_MS}ms ${EASE}`;
+  place({ left, top, width: w, height: h }, 16);
+  lbBg.style.opacity = BACKDROP;
+  lbCap.style.opacity = 1; lbCap.style.transform = 'none';
+  if (!cols) readCols();
+  tc.content = mix(cols.base, [0, 0, 0], BACKDROP);
+  setTimeout(() => { lbX.style.visibility = 'visible'; lbBusy = false; }, LB_MS + 20);
+}
+function closeLb(){
+  if (lbBusy || !lb.classList.contains('on')) return;
+  lbBusy = true;
+  lbX.style.visibility = 'hidden';
+  const tr = lbThumb.getBoundingClientRect();
+  frameTrans(true);
+  lbCap.style.transition = `opacity ${LB_MS * 0.5}ms ease, transform ${LB_MS}ms ${EASE}`;
+  place(tr, 10); lbBg.style.opacity = 0;
+  lbCap.style.opacity = 0; lbCap.style.transform = 'translateY(14px)';
+  tc.content = mix(cols.base, cols.base, 0);
+  setTimeout(() => { lb.classList.remove('on'); lbThumb.style.visibility = ''; lbBusy = false; }, LB_MS + 20);
+}
+window.addEventListener('resize', () => layoutGrid([...document.querySelectorAll('#grid img')]));
+lbX.addEventListener('click', closeLb);
+lbBg.addEventListener('click', closeLb);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+/* ---- immagine da condividere (formato storia 1080x1920) ---- */
+let shareFile = null, shareURL = '';
+function resetShare(visible){
+  shareFile = null; shareURL = '';
+  const b = $('#share');
+  b.style.display = visible ? '' : 'none';
+  b.disabled = true; b.textContent = 'Preparo l\'immagine…';
+  $('#status').textContent = '';
+}
+function rr(ctx, x, y, w, h, r){
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+async function buildShare(liked, imgs){
+  const b = $('#share');
+  try {
+    try { await Promise.all(['56px "DM Serif Display"', '700 40px Manrope'].map(f => document.fonts.load(f))); } catch (e) {}
+    const W = 1080, H = 1920, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#08090c'; ctx.fillRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(W / 2, 0, 0, W / 2, 0, 1100);
+    glow.addColorStop(0, 'rgba(31,111,229,.35)'); glow.addColorStop(1, 'rgba(31,111,229,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    const glow2 = ctx.createRadialGradient(W / 2, H, 0, W / 2, H, 900);
+    glow2.addColorStop(0, 'rgba(31,111,229,.18)'); glow2.addColorStop(1, 'rgba(31,111,229,0)');
+    ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
+
+    /* misure dei blocchi (in px dell'immagine) */
+    const n = imgs.length, gap = 20, G = 72, M = 110;
+    const BRAND = 70, TITLE = 128, SUB = 52, FOOT = 80, HEAD = BRAND + 22 + TITLE + 14 + SUB;
+    const gwMax = W - 2 * 90, ghMax = H - 2 * M - HEAD - FOOT - 2 * G;
+
+    /* griglia: colonne che rendono le foto più grandi possibile */
+    const ratios = imgs.map(im => im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 3 / 4).sort((a, b) => a - b);
+    const ar = ratios[Math.floor(ratios.length / 2)];
+    let best = { w: 0, c: 1 };
+    for (let c = 1; c <= Math.min(n, 8); c++) {
+      const r = Math.ceil(n / c);
+      const w = Math.min((gwMax - (c - 1) * gap) / c, ((ghMax - (r - 1) * gap) / r) * ar);
+      if (w > best.w + 0.5) best = { w, c };
+    }
+    const c = best.c, rows = Math.ceil(n / c), cw = Math.floor(best.w), ch = Math.floor(best.w / ar);
+    const gridH = rows * ch + (rows - 1) * gap;
+
+    /* tutto il blocco (intestazione + griglia + auguri) centrato in verticale */
+    const total = HEAD + G + gridH + G + FOOT;
+    let y = Math.round((H - total) / 2);
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#4cb3ff'; ctx.font = '56px "DM Serif Display", Georgia, serif';
+    ctx.fillText('Outfit Match', W / 2, y + BRAND / 2); y += BRAND + 22;
+    ctx.fillStyle = '#eef4ff'; ctx.font = '120px "DM Serif Display", Georgia, serif';
+    ctx.fillText(n === 1 ? 'Il mio match' : 'I miei match', W / 2, y + TITLE / 2); y += TITLE + 14;
+    ctx.font = '700 42px Manrope, system-ui, sans-serif'; ctx.fillStyle = 'rgba(238,244,255,.75)';
+    ctx.fillText(`${n} su ${N} outfit`, W / 2, y + SUB / 2); y += SUB + G;
+
+    imgs.forEach((im, k) => {
+      const row = Math.floor(k / c), inRow = Math.min(c, n - row * c);
+      const rowW = inRow * cw + (inRow - 1) * gap, ox = Math.round((W - rowW) / 2);
+      const cx = ox + (k % c) * (cw + gap), cy = y + row * (ch + gap);
+      const ir = im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : ar;
+      let w = cw, h = cw / ir;
+      if (h > ch) { h = ch; w = ch * ir; }
+      const x = cx + (cw - w) / 2, yy = cy + (ch - h) / 2, rad = Math.min(28, w * 0.08);
+      ctx.save(); rr(ctx, x, yy, w, h, rad); ctx.clip(); ctx.drawImage(im, x, yy, w, h); ctx.restore();
+      ctx.save(); rr(ctx, x, yy, w, h, rad); ctx.strokeStyle = 'rgba(76,179,255,.25)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+    });
+    y += gridH + G;
+
+    ctx.fillStyle = '#eef4ff'; ctx.font = '64px "DM Serif Display", Georgia, serif';
+    ctx.fillText('Buon compleanno rebe!!', W / 2, y + FOOT / 2);
+
+    shareURL = cv.toDataURL('image/jpeg', 0.92);
+    const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
+    if (blob) shareFile = new File([blob], 'i-miei-match.jpg', { type: 'image/jpeg' });
+    b.disabled = false; b.textContent = 'Condividi i tuoi match';
+  } catch (e) {
+    b.style.display = 'none';
+    $('#status').textContent = 'Non riesco a creare l\'immagine: fai uno screenshot di questa schermata.';
+  }
+}
+function share(){
+  if (!shareURL) return;
+  const files = shareFile ? [shareFile] : [];
+  let ok = false;
+  try { ok = !!(files.length && navigator.canShare && navigator.canShare({ files })); } catch (e) { ok = false; }
+  if (!ok) { openSave(); return; }
+  navigator.share({ files }).catch(err => { if (!err || err.name !== 'AbortError') openSave(); });
+}
+/* piano B: immagine a tutto schermo da salvare con pressione lunga */
+function openSave(){ $('#svImg').src = shareURL; $('#sv').classList.add('on'); }
+function closeSave(){ $('#sv').classList.remove('on'); }
+
+let armed = false;
+function again(){
+  const b = $('#again');
+  if (!armed) { armed = true; b.textContent = 'Sicura? Tocca di nuovo'; setTimeout(() => { armed = false; b.textContent = 'Ricomincia da capo'; }, 3000); return; }
+  armed = false; b.textContent = 'Ricomincia da capo';
+  votes = []; save();
+  show('swipe'); render();
+}
+
+/* ---- eventi ---- */
+$('#start').addEventListener('click', () => { show('swipe'); render(); });
+$('#byes').addEventListener('click', () => commit(1, false));
+$('#bno').addEventListener('click', () => commit(-1, false));
+$('#undo').addEventListener('click', undo);
+$('#share').addEventListener('click', share);
+$('#svX').addEventListener('click', closeSave);
+$('#again').addEventListener('click', again);
+document.addEventListener('keydown', e => {
+  if (!$('#swipe').classList.contains('on')) return;
+  if (e.key === 'ArrowRight') commit(1, false);
+  else if (e.key === 'ArrowLeft') commit(-1, false);
+  else if ((e.metaKey || e.ctrlKey) && e.key === 'z') undo();
+});
+
+/* ---- avvio: riprende da dove era rimasta ---- */
+if (votes.length >= N) finish();
+else if (votes.length > 0) $('#start').textContent = `Riprendi (${votes.length}/${N})`;
+}
+</script>
+</body>
+</html>
